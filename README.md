@@ -1,0 +1,1 @@
+# Sala-operativa-abruzzo
