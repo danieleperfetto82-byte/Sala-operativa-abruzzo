@@ -25,11 +25,10 @@ jobs:
 
       - name: Salva aggiornamento
         run: |
-          if ! git diff --quiet -- allarmeteo-feed.xml; then
+          git add allarmeteo-feed.xml
+          if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add allarmeteo-feed.xml
             git commit -m "Aggiornamento feed AllarMeteo"
             git push
           fi
-
