@@ -14,7 +14,7 @@ header h2{margin:0 0 5px;font-size:19px}
 header p{margin:0;font-size:12px}
 #controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:9px;background:#202d38}
 button{border:0;border-radius:5px;padding:9px 10px;background:#176b87;color:white;font-weight:bold}
-#map{height:65vh;min-height:390px;width:100%;background:#dce6e9}
+#map{height:65vh;min-height:390px;width:100%;background:#dce6e9;touch-action:pan-x pan-y}
 #layers{padding:9px;background:#202d38;font-size:13px}
 #layers label{margin-right:12px;display:inline-block;padding:4px}
 #events{padding:10px;background:#17232d;font-size:13px}
@@ -29,103 +29,98 @@ footer{padding:9px;text-align:center;font-size:11px;color:#cbd5dc}
 <h2>🛡️ SALA OPERATIVA ABRUZZO</h2>
 <p>Cartografia territoriale e registro delle criticità verificate</p>
 </header>
-
 <div id="controls">
 <button onclick="vai(42.35,13.40,8)">Abruzzo</button>
 <button onclick="vai(42.46,14.21,10)">Provincia Pescara</button>
 <button onclick="vai(42.52,14.06,13)">Città Sant'Angelo</button>
 <button onclick="vai(42.51,14.04,15)">Fonte Umano – San Martino</button>
 </div>
-
 <div id="map"></div>
-
 <div id="layers">
 <strong>Livelli cartografici:</strong><br>
 <label><input type="checkbox" id="comuni" checked> Confini comunali</label>
 <label><input type="checkbox" id="province" checked> Confini provinciali</label>
 <label><input type="checkbox" id="punti" checked> Punti territoriali</label>
 </div>
-
 <div id="events">
 <h3>📡 Registro eventi verificati</h3>
 <div id="eventList">Nessun evento inserito nel registro. Questo non significa assenza di emergenze.</div>
 </div>
-
 <div id="status">Caricamento cartografia in corso…</div>
-
 <footer>
 Fonti cartografiche: dati amministrativi ISTAT rielaborati da geojson-italy (CC BY).<br>
 Mappa © OpenStreetMap contributors – Leaflet.<br>
 Sistema informativo OSINT di supporto: non è una centrale operativa e non garantisce monitoraggio H24.<br>
 <span id="aggiornamento"></span>
 </footer>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const map=L.map('map').setView([42.35,13.40],8);
-
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
- attribution:'© OpenStreetMap contributors',
- maxZoom:19
+ attribution:'© OpenStreetMap contributors',maxZoom:19
 }).addTo(map);
 
 function vai(lat,lon,z){map.setView([lat,lon],z)}
 
 let comuneSelezionato=null;
 
-function stileComune(feature){
+function stileComune(){
  return {
   color:'#286783',
-  weight:1.2,
+  weight:1.5,
   fillColor:'#8fc5d8',
-  fillOpacity:0.18
+  fillOpacity:0.25,
+  interactive:true
  };
 }
 
 const comuniLayer=L.geoJSON(null,{
+ interactive:true,
  style:stileComune,
  onEachFeature:(f,l)=>{
   const p=f.properties||{};
-  const nome=p.name||p.NAME_2||p.nome||p.COMUNE||'Comune non identificato';
-  const provincia=p.prov_name||p.provincia||'Abruzzo';
-
-  l.bindPopup('<strong>'+nome+'</strong><br>'+provincia+'<br>Territorio comunale');
-
+  const nome=p.name||p.NAME_2||p.nome||p.COMUNE||p.municipality||'Comune non identificato';
+  l.nomeComune=nome;
+  l.bindPopup('<strong>'+nome+'</strong><br>Territorio comunale');
   l.bindTooltip(nome,{sticky:true});
-
-  l.on('click',function(e){
-   if(comuneSelezionato){
-    comuniLayer.resetStyle(comuneSelezionato);
-   }
-
-   comuneSelezionato=l;
-
-   l.setStyle({
-    color:'#ffcc00',
-    weight:4,
-    fillColor:'#ffd54f',
-    fillOpacity:0.45
-   });
-
-   l.bringToFront();
-   l.openPopup(e.latlng);
-   L.DomEvent.stopPropagation(e);
-  });
  }
+}).addTo(map);
+
+/* Gestione centralizzata del tocco sui Comuni */
+comuniLayer.on('click',function(e){
+ const layer=e.layer;
+ if(!layer)return;
+
+ if(comuneSelezionato){
+  comuniLayer.resetStyle(comuneSelezionato);
+ }
+
+ comuneSelezionato=layer;
+
+ layer.setStyle({
+  color:'#ffb300',
+  weight:4,
+  fillColor:'#ffd54f',
+  fillOpacity:0.55
+ });
+
+ if(layer.bringToFront)layer.bringToFront();
+ layer.openPopup(e.latlng);
+
+ document.getElementById('status').textContent=
+  'Comune selezionato: '+(layer.nomeComune||'Nome non disponibile');
+
+ if(e.originalEvent)L.DomEvent.stop(e.originalEvent);
 });
 
 const provinceLayer=L.geoJSON(null,{
- style:{color:'#d17b24',weight:3,fillOpacity:0}
-});
-
-comuniLayer.addTo(map);
-provinceLayer.addTo(map);
+ style:{color:'#d17b24',weight:3,fillOpacity:0},
+ interactive:false
+}).addTo(map);
 
 const puntiLayer=L.layerGroup().addTo(map);
-
 L.marker([42.52,14.06]).addTo(puntiLayer)
 .bindPopup('<strong>Città Sant’Angelo</strong><br>Punto geografico di riferimento, non emergenza.');
-
 L.marker([42.51,14.04]).addTo(puntiLayer)
 .bindPopup('<strong>Fonte Umano – San Martino Alta</strong><br>Area territoriale di riferimento, non emergenza.');
 
@@ -133,12 +128,10 @@ document.getElementById('comuni').onchange=e=>{
  if(e.target.checked)map.addLayer(comuniLayer);
  else map.removeLayer(comuniLayer);
 };
-
 document.getElementById('province').onchange=e=>{
  if(e.target.checked)map.addLayer(provinceLayer);
  else map.removeLayer(provinceLayer);
 };
-
 document.getElementById('punti').onchange=e=>{
  if(e.target.checked)map.addLayer(puntiLayer);
  else map.removeLayer(puntiLayer);
@@ -146,13 +139,11 @@ document.getElementById('punti').onchange=e=>{
 
 async function caricaCartografia(){
  const base='https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/';
-
  try{
   const [cm,pr]=await Promise.all([
    fetch(base+'limits_R_13_municipalities.geojson'),
    fetch(base+'limits_IT_provinces.geojson')
   ]);
-
   if(!cm.ok||!pr.ok)throw new Error('Dati cartografici non raggiungibili');
 
   const comuni=await cm.json();
@@ -167,7 +158,6 @@ async function caricaCartografia(){
     return String(p.reg_istat_code||'').replace(/^0/,'')==='13';
    })
   };
-
   provinceLayer.addData(provinceAbruzzo);
 
   if(comuni.features&&comuni.features.length){
@@ -176,8 +166,7 @@ async function caricaCartografia(){
 
   document.getElementById('status').textContent=
    'Confini comunali caricati: '+comuni.features.length+
-   '. Tocca un Comune per evidenziarlo e visualizzarne il nome.';
-
+   '. Tocca l’interno di un Comune per selezionarlo.';
  }catch(err){
   document.getElementById('status').textContent=
    'Attenzione: cartografia non caricata. '+err.message;
@@ -185,7 +174,6 @@ async function caricaCartografia(){
 }
 
 caricaCartografia();
-
 document.getElementById('aggiornamento').textContent=
  'Pagina aperta: '+new Date().toLocaleString('it-IT');
 </script>
