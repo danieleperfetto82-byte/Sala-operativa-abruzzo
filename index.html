@@ -2,123 +2,153 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sala Operativa Abruzzo - Protezione Civile</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101820;
-      color: white;
-    }
-    header {
-      padding: 12px;
-      background: #173b57;
-      text-align: center;
-    }
-    header h2 { margin: 0 0 5px; font-size: 19px; }
-    header p { margin: 0; font-size: 12px; }
-    #controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 9px;
-      background: #202d38;
-      justify-content: center;
-    }
-    button {
-      border: 0;
-      border-radius: 5px;
-      padding: 9px 11px;
-      background: #176b87;
-      color: white;
-      font-weight: bold;
-    }
-    #map {
-      width: 100%;
-      height: calc(100vh - 190px);
-      min-height: 420px;
-    }
-    #info {
-      padding: 9px;
-      background: #202d38;
-      font-size: 12px;
-      text-align: center;
-    }
-    footer {
-      padding: 8px;
-      background: #101820;
-      text-align: center;
-      font-size: 11px;
-      color: #cbd5dc;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala Operativa Abruzzo</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101820;color:white}
+header{background:#173b57;padding:12px;text-align:center}
+header h2{margin:0 0 5px;font-size:19px}
+header p{margin:0;font-size:12px}
+#controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:9px;background:#202d38}
+button{border:0;border-radius:5px;padding:9px 10px;background:#176b87;color:white;font-weight:bold}
+#map{height:65vh;min-height:390px;width:100%;background:#dce6e9}
+#layers{padding:9px;background:#202d38;font-size:13px}
+#layers label{margin-right:12px;display:inline-block;padding:4px}
+#events{padding:10px;background:#17232d;font-size:13px}
+#events h3{margin:0 0 8px}
+#status{padding:8px;background:#263744;font-size:12px}
+footer{padding:9px;text-align:center;font-size:11px;color:#cbd5dc}
+.leaflet-tooltip{font-weight:bold}
+</style>
 </head>
 <body>
-
 <header>
-  <h2>🛡️ SALA OPERATIVA ABRUZZO</h2>
-  <p>Monitoraggio territoriale – Protezione Civile</p>
+<h2>🛡️ SALA OPERATIVA ABRUZZO</h2>
+<p>Cartografia territoriale e registro delle criticità verificate</p>
 </header>
 
 <div id="controls">
-  <button onclick="vai(42.35,13.40,8)">Abruzzo</button>
-  <button onclick="vai(42.46,14.21,10)">Provincia Pescara</button>
-  <button onclick="vai(42.52,14.06,13)">Città Sant'Angelo</button>
-  <button onclick="vai(42.51,14.04,15)">Fonte Umano – San Martino</button>
+<button onclick="vai(42.35,13.40,8)">Abruzzo</button>
+<button onclick="vai(42.46,14.21,10)">Provincia Pescara</button>
+<button onclick="vai(42.52,14.06,13)">Città Sant'Angelo</button>
+<button onclick="vai(42.51,14.04,15)">Fonte Umano – San Martino</button>
 </div>
 
 <div id="map"></div>
 
-<div id="info">
-  <strong>Legenda:</strong>
-  🔥 Incendi · 🌊 Allagamenti · ⛰️ Frane · 🚗 Incidenti ·
-  ⚠️ Criticità · 📡 Allerta ufficiale
+<div id="layers">
+<strong>Livelli cartografici:</strong><br>
+<label><input type="checkbox" id="comuni" checked> Confini comunali</label>
+<label><input type="checkbox" id="province" checked> Confini provinciali</label>
+<label><input type="checkbox" id="punti" checked> Punti territoriali</label>
 </div>
 
+<div id="events">
+<h3>📡 Registro eventi verificati</h3>
+<div id="eventList">Nessun evento inserito nel registro. Questo non significa assenza di emergenze.</div>
+</div>
+
+<div id="status">Caricamento cartografia in corso…</div>
+
 <footer>
-  Mappa cartografica OpenStreetMap – Leaflet
-  <br>
-  Sistema informativo di supporto OSINT.
-  Non è una centrale operativa e non garantisce monitoraggio H24.
-  <br>
-  <span id="aggiornamento"></span>
+Fonti cartografiche: dati amministrativi ISTAT rielaborati da geojson-italy (CC BY).<br>
+Mappa © OpenStreetMap contributors – Leaflet.<br>
+Sistema informativo OSINT di supporto: non è una centrale operativa e non garantisce monitoraggio H24.<br>
+<span id="aggiornamento"></span>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const map = L.map('map').setView([42.35, 13.40], 8);
+const map=L.map('map').setView([42.35,13.40],8);
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19
-  }).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+ attribution:'© OpenStreetMap contributors',
+ maxZoom:19
+}).addTo(map);
 
-  function vai(lat, lon, zoom) {
-    map.setView([lat, lon], zoom);
+function vai(lat,lon,z){map.setView([lat,lon],z)}
+
+const comuniLayer=L.geoJSON(null,{
+ style:{color:'#397b9b',weight:1,fillColor:'#8fc5d8',fillOpacity:0.08},
+ onEachFeature:(f,l)=>{
+  const p=f.properties||{};
+  const nome=p.name||'Comune';
+  const provincia=p.prov_name||'';
+  l.bindPopup('<strong>'+nome+'</strong><br>'+provincia+'<br>Abruzzo');
+  l.bindTooltip(nome,{sticky:true});
+ }
+});
+
+const provinceLayer=L.geoJSON(null,{
+ style:{color:'#d17b24',weight:3,fillOpacity:0}
+});
+
+comuniLayer.addTo(map);
+provinceLayer.addTo(map);
+
+const puntiLayer=L.layerGroup().addTo(map);
+
+L.marker([42.52,14.06]).addTo(puntiLayer)
+.bindPopup('<strong>Città Sant’Angelo</strong><br>Punto geografico di riferimento, non emergenza.');
+
+L.marker([42.51,14.04]).addTo(puntiLayer)
+.bindPopup('<strong>Fonte Umano – San Martino Alta</strong><br>Area territoriale di riferimento, non emergenza.');
+
+document.getElementById('comuni').onchange=e=>{
+ if(e.target.checked)map.addLayer(comuniLayer);
+ else map.removeLayer(comuniLayer);
+};
+document.getElementById('province').onchange=e=>{
+ if(e.target.checked)map.addLayer(provinceLayer);
+ else map.removeLayer(provinceLayer);
+};
+document.getElementById('punti').onchange=e=>{
+ if(e.target.checked)map.addLayer(puntiLayer);
+ else map.removeLayer(puntiLayer);
+};
+
+async function caricaCartografia(){
+ const base='https://raw.githubusercontent.com/guglielmo/geojson-italy/main/geojson/';
+ try{
+  const [cm,pr]=await Promise.all([
+   fetch(base+'limits_R_13_municipalities.geojson'),
+   fetch(base+'limits_IT_provinces.geojson')
+  ]);
+  if(!cm.ok||!pr.ok)throw new Error('Dati cartografici non raggiungibili');
+  const comuni=await cm.json();
+  const province=await pr.json();
+
+  comuniLayer.addData(comuni);
+  const provinceAbruzzo={
+   type:'FeatureCollection',
+   features:province.features.filter(f=>
+    String((f.properties||{}).reg_istat_code||'').replace(/^0/,'')==='13'
+   )
+  };
+  provinceLayer.addData(provinceAbruzzo);
+
+  if(comuni.features&&comuni.features.length){
+   map.fitBounds(comuniLayer.getBounds(),{padding:[10,10]});
   }
+  document.getElementById('status').textContent=
+   'Cartografia comunale caricata: '+comuni.features.length+
+   ' elementi. Confini provinciali caricati se disponibili.';
+ }catch(err){
+  document.getElementById('status').textContent=
+   'Attenzione: cartografia non caricata. Verificare connessione e fonti dati. '+err.message;
+ }
+}
 
-  L.marker([42.52, 14.06]).addTo(map)
-    .bindPopup(
-      '<strong>Città Sant’Angelo</strong><br>' +
-      'Punto geografico di riferimento.<br>' +
-      'Non rappresenta un’emergenza.'
-    );
+caricaCartografia();
 
-  L.marker([42.51, 14.04]).addTo(map)
-    .bindPopup(
-      '<strong>Fonte Umano – San Martino Alta</strong><br>' +
-      'Area territoriale di particolare interesse.<br>' +
-      'Non rappresenta un’emergenza.'
-    );
-
-  document.getElementById('aggiornamento').textContent =
-    'Pagina aperta: ' + new Date().toLocaleString('it-IT');
+document.getElementById('aggiornamento').textContent=
+ 'Pagina aperta: '+new Date().toLocaleString('it-IT');
 </script>
-
 </body>
 </html>
 
+
+      
