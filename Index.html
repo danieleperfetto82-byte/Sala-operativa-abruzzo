@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sala Operativa Abruzzo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #eef2f5;
+      color: #17212b;
+    }
+    header {
+      background: #123653;
+      color: white;
+      padding: 15px;
+    }
+    header h1 { margin: 0 0 5px; font-size: 21px; }
+    header p { margin: 0; font-size: 13px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      background: white;
+    }
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 13px;
+      background: #1d5b83;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #map {
+      width: 100%;
+      height: 66vh;
+      min-height: 390px;
+      background: #dce5eb;
+    }
+    .panel {
+      background: white;
+      margin: 10px;
+      padding: 13px;
+      border-radius: 9px;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .status { color: #8a5700; font-weight: bold; }
+    footer {
+      padding: 10px;
+      font-size: 12px;
+      color: #52616c;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SALA OPERATIVA ABRUZZO</h1>
+  <p>Mappa territoriale interattiva – Protezione Civile</p>
+</header>
+
+<div class="toolbar">
+  <button onclick="showAbruzzo()">Abruzzo</button>
+  <button onclick="showPescara()">Provincia di Pescara</button>
+  <button onclick="showCSA()">Città Sant'Angelo</button>
+  <button onclick="showFonteUmano()">Fonte Umano – San Martino</button>
+</div>
+
+<div id="map"></div>
+
+<div class="panel">
+  <strong>Quadro cartografico</strong>
+  <p>Questa è la prima versione della mappa territoriale. I pulsanti consentono di raggiungere le aree di interesse.</p>
+  <p class="status">ATTENZIONE: mappa di orientamento, non sistema di allertamento.</p>
+  <p>Non sono ancora presenti eventi operativi verificati né confini amministrativi ufficiali caricati come livelli GIS.</p>
+</div>
+
+<div class="panel">
+  <strong>Legenda delle future segnalazioni</strong>
+  <p>🔥 Incendi – 🌊 Allagamenti – ⛰️ Frane – 🚗 Incidenti – 🚆 Ferrovie – 🌍 Terremoti – 🚑 Soccorso sanitario – ⚡ Energia – 📡 Allerte ufficiali.</p>
+  <p>Le segnalazioni saranno inserite soltanto dopo verifica delle fonti.</p>
+</div>
+
+<footer>
+  Cartografia di base © OpenStreetMap contributors |
+  Visualizzazione realizzata con Leaflet
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([42.35, 13.75], 8);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  function showAbruzzo() {
+    map.setView([42.35, 13.75], 8);
+  }
+
+  function showPescara() {
+    map.setView([42.42, 14.15], 10);
+  }
+
+  function showCSA() {
+    map.setView([42.52, 14.06], 13);
+  }
+
+  function showFonteUmano() {
+    map.setView([42.53, 14.03], 15);
+  }
+
+  L.marker([42.52, 14.06])
+    .addTo(map)
+    .bindPopup(
+      '<strong>Città Sant’Angelo</strong><br>' +
+      'Area di riferimento territoriale.<br>' +
+      'Indicazione geografica, non segnalazione di emergenza.'
+    );
+</script>
+
+</body>
+</html>
