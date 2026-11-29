@@ -1,1 +1,124 @@
 
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sala Operativa Abruzzo - Protezione Civile</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101820;
+      color: white;
+    }
+    header {
+      padding: 12px;
+      background: #173b57;
+      text-align: center;
+    }
+    header h2 { margin: 0 0 5px; font-size: 19px; }
+    header p { margin: 0; font-size: 12px; }
+    #controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px;
+      background: #202d38;
+      justify-content: center;
+    }
+    button {
+      border: 0;
+      border-radius: 5px;
+      padding: 9px 11px;
+      background: #176b87;
+      color: white;
+      font-weight: bold;
+    }
+    #map {
+      width: 100%;
+      height: calc(100vh - 190px);
+      min-height: 420px;
+    }
+    #info {
+      padding: 9px;
+      background: #202d38;
+      font-size: 12px;
+      text-align: center;
+    }
+    footer {
+      padding: 8px;
+      background: #101820;
+      text-align: center;
+      font-size: 11px;
+      color: #cbd5dc;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h2>🛡️ SALA OPERATIVA ABRUZZO</h2>
+  <p>Monitoraggio territoriale – Protezione Civile</p>
+</header>
+
+<div id="controls">
+  <button onclick="vai(42.35,13.40,8)">Abruzzo</button>
+  <button onclick="vai(42.46,14.21,10)">Provincia Pescara</button>
+  <button onclick="vai(42.52,14.06,13)">Città Sant'Angelo</button>
+  <button onclick="vai(42.51,14.04,15)">Fonte Umano – San Martino</button>
+</div>
+
+<div id="map"></div>
+
+<div id="info">
+  <strong>Legenda:</strong>
+  🔥 Incendi · 🌊 Allagamenti · ⛰️ Frane · 🚗 Incidenti ·
+  ⚠️ Criticità · 📡 Allerta ufficiale
+</div>
+
+<footer>
+  Mappa cartografica OpenStreetMap – Leaflet
+  <br>
+  Sistema informativo di supporto OSINT.
+  Non è una centrale operativa e non garantisce monitoraggio H24.
+  <br>
+  <span id="aggiornamento"></span>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map('map').setView([42.35, 13.40], 8);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  function vai(lat, lon, zoom) {
+    map.setView([lat, lon], zoom);
+  }
+
+  L.marker([42.52, 14.06]).addTo(map)
+    .bindPopup(
+      '<strong>Città Sant’Angelo</strong><br>' +
+      'Punto geografico di riferimento.<br>' +
+      'Non rappresenta un’emergenza.'
+    );
+
+  L.marker([42.51, 14.04]).addTo(map)
+    .bindPopup(
+      '<strong>Fonte Umano – San Martino Alta</strong><br>' +
+      'Area territoriale di particolare interesse.<br>' +
+      'Non rappresenta un’emergenza.'
+    );
+
+  document.getElementById('aggiornamento').textContent =
+    'Pagina aperta: ' + new Date().toLocaleString('it-IT');
+</script>
+
+</body>
+</html>
+
